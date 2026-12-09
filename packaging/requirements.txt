@@ -1,0 +1,11 @@
+# Fichier : packaging/requirements.txt
+# Dépendances de l'image de serving UNIQUEMENT (pas de MLflow, scikit-learn ni skl2onnx :
+# l'image ne fait qu'exécuter le graphe ONNX). Versions alignées sur uv.lock.
+fastapi==0.142.2
+pydantic==2.13.5
+uvicorn==0.54.0
+onnxruntime==1.30.0
+numpy==2.5.3
+# Mission Lab 4 : pandas retiré (≈ 80 Mo avec pytz, tzdata, python-dateutil). serve.py ne
+# l'importe pas, et src/dataset_config.py ne l'importe plus qu'à l'usage.
+pyyaml==6.0.3
