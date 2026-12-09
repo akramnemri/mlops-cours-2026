@@ -38,6 +38,41 @@ TEXT_TYPES = ["object", "str", "string", "category"]
 
 
 # --------------------------------------------------------------- construire la suite
+def business_rule_expectations(cfg: DatasetConfig) -> list:
+    """Business rules of dataset.yaml (business_rules): strict domain constraints.
+
+    The section is not a DatasetConfig field: it is read from the raw YAML (cfg.raw).
+    """
+    business_rules = cfg.raw.get("business_rules") or {}
+
+    # Reject rules referencing columns that are not configured
+    known_columns = set(cfg.columns)
+    unknown_columns = set(business_rules) - known_columns
+    if unknown_columns:
+        raise ValueError(
+            f"Business rules reference unknown columns: {sorted(unknown_columns)}. "
+            f"Configured columns: {sorted(known_columns)}"
+        )
+
+    expectations = []
+    for column, rule in business_rules.items():
+        # Only pass bounds explicitly defined in the configuration
+        bounds = {key: rule[key] for key in ("min_value", "max_value") if key in rule}
+        if not bounds:
+            raise ValueError(f"Business rule for '{column}' must define min_value or max_value.")
+        expectations.append(
+            gx.expectations.ExpectColumnValuesToBeBetween(
+                column=column,
+                **bounds,
+                mostly=1.0,  # every applicant must satisfy a business rule: no tolerance
+                description=rule.get(
+                    "description", f"{column} must satisfy the configured business bounds."
+                ),
+            )
+        )
+    return expectations
+
+
 def build_expectations(cfg: DatasetConfig, ref: pd.DataFrame) -> list:
     """Le contrat de données, déduit de dataset.yaml et des données de référence."""
     E = gx.expectations
@@ -74,33 +109,7 @@ def build_expectations(cfg: DatasetConfig, ref: pd.DataFrame) -> list:
         )
 
     # 3 bis. Business rules (dataset.yaml, business_rules): domain constraints, strict.
-    #        The section is not a DatasetConfig field: it is read from the raw YAML.
-    business_rules = cfg.raw.get("business_rules") or {}
-
-    # Reject rules referencing columns that are not configured
-    known_columns = set(cfg.columns)
-    unknown_columns = set(business_rules) - known_columns
-    if unknown_columns:
-        raise ValueError(
-            f"Business rules reference unknown columns: {sorted(unknown_columns)}. "
-            f"Configured columns: {sorted(known_columns)}"
-        )
-
-    for column, rule in business_rules.items():
-        # Only pass bounds explicitly defined in the configuration
-        bounds = {key: rule[key] for key in ("min_value", "max_value") if key in rule}
-        if not bounds:
-            raise ValueError(f"Business rule for '{column}' must define min_value or max_value.")
-        add(
-            E.ExpectColumnValuesToBeBetween(
-                column=column,
-                **bounds,
-                mostly=1.0,  # every applicant must satisfy a business rule: no tolerance
-                description=rule.get(
-                    "description", f"{column} must satisfy the configured business bounds."
-                ),
-            )
-        )
+    expectations.extend(business_rule_expectations(cfg))
 
     # 4. Catégorielles : modalités vues à l'entraînement (une autre est inconnue du modèle)
     for col in categorical:
