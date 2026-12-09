@@ -1,0 +1,55 @@
+config_version: 4.0
+config_variables_file_path: uncommitted/config_variables.yml
+plugins_directory: plugins/
+stores:
+  expectations_store:
+    class_name: ExpectationsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: expectations/
+  validation_results_store:
+    class_name: ValidationResultsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/validations/
+  checkpoint_store:
+    class_name: CheckpointStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      suppress_store_backend_id: true
+      base_directory: checkpoints/
+  validation_definition_store:
+    class_name: ValidationDefinitionStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: validation_definitions/
+expectations_store_name: expectations_store
+validation_results_store_name: validation_results_store
+checkpoint_store_name: checkpoint_store
+data_docs_sites:
+  local_site:
+    class_name: SiteBuilder
+    show_how_to_buttons: true
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/data_docs/local_site/
+    site_index_builder:
+      class_name: DefaultSiteIndexBuilder
+analytics_enabled: false
+data_context_id: ed2f1b7f-5510-4e8a-8f5a-152dba6b53e9
+progress_bars:
+  globally: false
+  metric_calculations: false
+fluent_datasources:
+  scoring:
+    type: pandas
+    id: 726c0d32-b504-4182-904d-80c8b762efec
+    assets:
+      dataframe:
+        type: dataframe
+        id: f1894f42-74e4-49ea-b60f-31b2f75cadfe
+        batch_metadata: {}
+        batch_definitions:
+          full:
+            id: f4644b3f-e2f3-4c75-9d5f-9c61eff0c4c7
+            partitioner:

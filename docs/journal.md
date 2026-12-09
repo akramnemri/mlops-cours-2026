@@ -35,3 +35,28 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Bloqué / appris :** WSL passé à 12 Go ; KFP et Airflow ensemble saturent le plan de
   contrôle kind (kube-scheduler en CrashLoopBackOff) : un seul outil lourd à la fois.
 - **Prochaine étape :** tag `j0`, signaler l'indisponibilité de Khalil à l'enseignant, puis Lab 3.
+
+## S3 — 2026-11-23 — Lab 3 : gates de validation (GX, drift, modèle)
+
+- **Pilote / copilote :** @akramnemri / — (Khalil indisponible)
+- **Fait :** suite Great Expectations générée depuis `dataset.yaml` (67 expectations, `gx/`),
+  gate `validate_data` avec rapport HTML, pipeline de test des données corrompues (bloqué à
+  `validate-data`), `detect_drift` (KS/χ² + PSI, Evidently), `validate_model` (Evidently +
+  8 tests comportementaux) ; images 1.1.0 et 1.2.0 ; `make check-m3` 20/20.
+- **Bloqué / appris :** charger l'image (~1 Go) dans les 3 nœuds à la fois sature le disque
+  (charge ~75) et coupe les port-forwards MLflow et KFP en plein run : attendre, puis `make pf`
+  et `make kfp-ui`. Une p-value seule donne de fausses alertes de drift : il faut aussi le PSI.
+- **Prochaine étape :** mission autonome du Lab 3.
+
+## S4 — 2026-12-09 — Lab 3 : mission autonome et PR
+
+- **Pilote / copilote :** @akramnemri / — (Khalil indisponible : auto-relecture de la PR #5)
+- **Fait :** défaut trouvé : des âges remplis par 0 passaient le contrat (borne `[0, 131]`) ;
+  section `business_rules` dans `dataset.yaml` (âge ≥ 18) transformée en expectations strictes,
+  suite à 68 expectations ; compte rendu `reports/mission-m3.md` ; `make check-m3` 20/20 ;
+  PR #5 ouverte.
+- **Bloqué / appris :** une règle lue par `getattr` sur `DatasetConfig` était ignorée sans
+  erreur (clé inconnue) : lire `cfg.raw`. Le cluster garde la suite à 67 expectations tant
+  que l'image n'est pas reconstruite (1.3.0).
+- **Prochaine étape :** fusion de la PR #5, déclaration de l'extension (fin de la séance du
+  Module 4), Lab 4 (packaging).

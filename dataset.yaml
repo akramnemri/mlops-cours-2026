@@ -55,6 +55,13 @@ sensitive:
   - column: personal_status
   - column: foreign_worker
 
+# Règles métier (Lab 3, mission autonome) : contraintes du domaine, pas déduites des
+# données d'entraînement. src/validate_data.py en génère des expectations strictes.
+business_rules:
+  age:
+    min_value: 18  # Legal minimum borrowing age; a domain fact, not inferred from training data.
+    description: "Applicants must be at least 18 years old to borrow."
+
 metrics:
   primary: roc_auc             # métrique de sélection et de promotion du modèle
   promotion_threshold: 0.70    # gate : en dessous, le modèle n'est pas promu
