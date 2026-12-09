@@ -73,6 +73,35 @@ def build_expectations(cfg: DatasetConfig, ref: pd.DataFrame) -> list:
             )
         )
 
+    # 3 bis. Business rules (dataset.yaml, business_rules): domain constraints, strict.
+    #        The section is not a DatasetConfig field: it is read from the raw YAML.
+    business_rules = cfg.raw.get("business_rules") or {}
+
+    # Reject rules referencing columns that are not configured
+    known_columns = set(cfg.columns)
+    unknown_columns = set(business_rules) - known_columns
+    if unknown_columns:
+        raise ValueError(
+            f"Business rules reference unknown columns: {sorted(unknown_columns)}. "
+            f"Configured columns: {sorted(known_columns)}"
+        )
+
+    for column, rule in business_rules.items():
+        # Only pass bounds explicitly defined in the configuration
+        bounds = {key: rule[key] for key in ("min_value", "max_value") if key in rule}
+        if not bounds:
+            raise ValueError(f"Business rule for '{column}' must define min_value or max_value.")
+        add(
+            E.ExpectColumnValuesToBeBetween(
+                column=column,
+                **bounds,
+                mostly=1.0,  # every applicant must satisfy a business rule: no tolerance
+                description=rule.get(
+                    "description", f"{column} must satisfy the configured business bounds."
+                ),
+            )
+        )
+
     # 4. Catégorielles : modalités vues à l'entraînement (une autre est inconnue du modèle)
     for col in categorical:
         observed = sorted(ref[col].dropna().unique().tolist(), key=str)
