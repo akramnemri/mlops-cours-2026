@@ -60,3 +60,17 @@ Mode d'emploi (à garder en tête du fichier) :
   que l'image n'est pas reconstruite (1.3.0).
 - **Prochaine étape :** fusion de la PR #5, déclaration de l'extension (fin de la séance du
   Module 4), Lab 4 (packaging).
+
+## S5 — 2026-12-14 — Lab 5 : serving avec KServe
+
+- **Pilote / copilote :** @khalil-kacem (sur le poste d'Akram) / @akramnemri (relecture de la PR #8)
+- **Fait :** KServe 0.21 en mode Knative + Kourier (port 30080) ; ISVC `scoring-model` (seuil
+  0,3182 = champion v10) ; autoscaling KPA sur le débit, scale-to-zero en 91 s, démarrage à froid
+  2,16 s ; Locust 100/500/1000 users (saturation vers 1 050 req/s) ; canary 2.0.0 à 10 %
+  (183/17 sur 200) puis promu ; `make check-m5` 14/14 ; extension `onnx-quantifie` déclarée
+  (firaskhl/mlops-cours-2026#34).
+- **Bloqué / appris :** les pods restent vers 0,35 CPU sur 1 alors que la machine est saturée
+  (charge ≈ 32 sur 4 processeurs) : le goulot est la machine partagée avec Locust, pas les pods.
+  Une PR a été ouverte par erreur sur le dépôt du cours (#35), fermée.
+- **Prochaine étape :** mission autonome du Lab 5 (`reports/mission-m5.md`), puis relecture et
+  fusion de la PR #8.
