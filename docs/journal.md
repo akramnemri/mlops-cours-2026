@@ -74,3 +74,13 @@ Mode d'emploi (à garder en tête du fichier) :
   Une PR a été ouverte par erreur sur le dépôt du cours (#35), fermée.
 - **Prochaine étape :** mission autonome du Lab 5 (`reports/mission-m5.md`), puis relecture et
   fusion de la PR #8.
+
+## S5 — 2026-12-22 — Lab 5 : mission autonome (hors séance)
+
+- **Pilote / copilote :** @khalil-kacem (sur le poste d'Akram) / @akramnemri (relecture à venir)
+- **Fait :** à 1 000 utilisateurs, P95 de 1 525 à 835 ms (−45 %) et débit +50 % avec 3 pods fixes,
+  sans journal d'accès et sans l'activator sur le chemin ; 13 essais dans
+  `reports/mission-m5.md`.
+- **Bloqué / appris :** un run de 60 s peut tromper (`maxReplicas: 3` seul : −28 % en 60 s, −10 %
+  en 3 min) : alterner avant / après et répéter. Sur une machine saturée, plus de pods n'aide pas.
+- **Prochaine étape :** relecture de la PR **avant** fusion, puis Lab 6 (CI/CD).

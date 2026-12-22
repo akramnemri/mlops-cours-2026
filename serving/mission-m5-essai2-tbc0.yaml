@@ -1,0 +1,34 @@
+# Fichier : serving/mission-m5-essai2-tbc0.yaml
+# Mission Lab 5 — essai 2 : target-burst-capacity 211 (défaut) -> 0.
+# Hypothèse : l'activator, proxy de plus sur le chemin, coûte du CPU à une machine saturée.
+# Un seul paramètre changé par rapport à mission-m5-reference.yaml.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: scoring-model
+  namespace: scoring
+  annotations:
+    serving.kserve.io/deploymentMode: Knative
+    serving.kserve.io/enable-tag-routing: "true"
+    autoscaling.knative.dev/window: "60s"
+    autoscaling.knative.dev/scale-down-delay: "30s"
+    autoscaling.knative.dev/target-burst-capacity: "0"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 5
+    scaleMetric: rps
+    scaleTarget: 200
+    canaryTrafficPercent: 100   # garder explicite : le retirer bloque observedGeneration (KServe 0.21)
+    containers:
+      - name: kserve-container
+        image: localhost:5001/scoring-api:2.0.0
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 8000
+            protocol: TCP
+        resources:
+          requests: {cpu: "200m", memory: "256Mi"}
+          limits: {cpu: "1", memory: "512Mi"}
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}

@@ -1,0 +1,36 @@
+# Fichier : serving/mission-m5-essai13-fix3-nolog-tbc0.yaml
+# Mission Lab 5 — essai 13 : essai 12 + target-burst-capacity: 0.
+# Hypothèse : sans l'activator sur le chemin, environ 0,3 CPU revient aux pods.
+# Un seul paramètre changé par rapport à mission-m5-essai12-fix3-nolog.yaml.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: scoring-model
+  namespace: scoring
+  annotations:
+    serving.kserve.io/deploymentMode: Knative
+    serving.kserve.io/enable-tag-routing: "true"
+    autoscaling.knative.dev/window: "60s"
+    autoscaling.knative.dev/scale-down-delay: "30s"
+    autoscaling.knative.dev/target-burst-capacity: "0"
+spec:
+  predictor:
+    minReplicas: 3
+    maxReplicas: 3
+    scaleMetric: rps
+    scaleTarget: 200
+    canaryTrafficPercent: 100   # garder explicite : le retirer bloque observedGeneration (KServe 0.21)
+    containers:
+      - name: kserve-container
+        image: localhost:5001/scoring-api:2.0.0
+        imagePullPolicy: IfNotPresent
+        env:
+          - {name: UVICORN_ACCESS_LOG, value: "false"}
+        ports:
+          - containerPort: 8000
+            protocol: TCP
+        resources:
+          requests: {cpu: "200m", memory: "256Mi"}
+          limits: {cpu: "1", memory: "512Mi"}
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
