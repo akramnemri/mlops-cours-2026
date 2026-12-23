@@ -2,8 +2,8 @@
   "dataset": "german-credit",
   "model_name": "scoring-model",
   "model_alias": "champion",
-  "model_version": "11",
-  "run_id": "e4aac940e3ad4a9ea80437f3f8eae8d6",
+  "model_version": "12",
+  "run_id": "2236e8b76651472288a59b502c8cc78f",
   "target": "credit_risk",
   "positive_class": "bad",
   "threshold": 0.3182,
@@ -35,6 +35,6 @@
     ]
   },
   "onnx_opset": 17,
-  "onnx_sha256": "4b7517525ab6398be391bb58404f8584bdb49502cace1ca070d43b99ddaa222e",
-  "exported_at": "2026-12-23T18:29:47+00:00"
+  "onnx_sha256": "76c81071b83cc314f37c2c24bd8bb41498a069eacd0d90fff604e6940e0853d2",
+  "exported_at": "2026-12-23T23:39:29+00:00"
 }
