@@ -1,6 +1,6 @@
 # Mission autonome — Lab 6 : un seuil inversé que la CI ne voit pas
 
-Binôme : Akram Nemri (pilote) et Khalil Kacem (copilote, relecture) · Mesures du 2026-12-24, modèle
+Binôme : Akram Nemri (pilote) et Khalil Kacem (copilote, indisponible pour cette PR) · Mesures du 2026-12-24, modèle
 `scoring-model` v12, sur les 200 demandes de test du Lab 1 (60 mauvais payeurs, 140 bons).
 
 **Résultat : avec le seuil inversé, la banque accepte 41 mauvais payeurs sur 60 au lieu de 9, et tous

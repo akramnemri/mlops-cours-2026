@@ -95,4 +95,6 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Bloqué / appris :** la dérive × 2 de l'énoncé est refusée par notre contrat de données (× 1,75
   utilisé). Un commit poussé n'est pas un déploiement : une promotion a attendu plus d'une heure
   (DNS du cluster, puis arrêt de Docker). Relancer Kubeflow par petits groupes évite de saturer.
-- **Prochaine étape :** mission autonome (`reports/mission-m6.md`), PR du rapport.
+- **Mission :** un seuil de décision inversé passait la CI ; `tests/test_model_cost.py` le bloque
+  (`reports/mission-m6.md`).
+- **Prochaine étape :** fusion de la PR #13 (Khalil indisponible : auto-relecture), puis Lab 7.

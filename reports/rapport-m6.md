@@ -1,6 +1,6 @@
 # Rapport — Lab 6 : CI/CD/CT de bout en bout
 
-Binôme : Akram Nemri (pilote) et Khalil Kacem (copilote, relecture) · Fork :
+Binôme : Akram Nemri (pilote) et Khalil Kacem (copilote, relecture des PR #10 à #12) · Fork :
 `akramnemri/mlops-cours-2026` · Dataset : `german-credit` · Image en prod à la fin du lab :
 `ghcr.io/akramnemri/mlops-cours-2026/scoring-api:2.1.9` · `@champion` : v12
 
@@ -132,9 +132,25 @@ Après chaque promotion, 200 requêtes sur 200 sont servies par la nouvelle vers
 
 ## 6. Captures d'écran
 
-> Images à ajouter avant la PR : Argo CD, run KFP avec le rapport de la gate, onglet Actions, canary.
+**Run CT dans KFP**, les 7 étapes réussies :
 
-Applications Argo CD, après la démo :
+![Graphe du run ct-pipeline, toutes les étapes en vert](m6/kfp-run.png)
+
+**Rapport de la gate de promotion**, version 12 promue :
+
+![Rapport de promotion-gate dans KFP : version 12 promue](m6/kfp-gate.png)
+
+**Onglet Actions.** Le run 9 publie l'image de la démo. Le run 11, en rouge, est voulu : c'est la
+preuve de la mission (`mission-m6.md`).
+
+![Liste des runs du workflow CI scoring](m6/actions.png)
+
+**Canary.** Le commit du bot passe la prod à 10 % de 2.1.9. Le contrôle rouge à côté du commit est
+celui de SonarCloud, déjà rouge sur `main` ; la CI ne se lance pas pour `k8s/**` (section 4).
+
+![Commit gitops(prod) : canaryTrafficPercent 100 vers 10, image 2.1.8 vers 2.1.9](m6/canary-commit.png)
+
+**Applications Argo CD**, après la démo :
 
 ```text
 scoring-prod      Synced   Healthy
