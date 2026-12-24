@@ -164,3 +164,38 @@ def test_canary_without_enough_traffic_waits():
 def test_score_psi_is_zero_for_identical_histograms():
     hist = {0.5: 40.0, 1.0: 80.0, float("inf"): 100.0}
     assert canary.score_psi(hist, hist) == pytest.approx(0.0)
+
+
+# --- Mission : valeurs vides ------------------------------------------------------------
+@pytest.fixture(scope="module")
+def drift_job():
+    pytest.importorskip("evidently")
+    return load_script("calc_drift", ROOT / "monitoring" / "evidently-job" / "calc_drift.py")
+
+
+def a_population(n: int = 600) -> pd.DataFrame:
+    """n demandes fabriquées depuis dataset.yaml, sans valeur vide."""
+    data = {c: [float(i % 50) for i in range(n)] for c in cfg.numeric}
+    data |= {c: [f"v{i % 3}" for i in range(n)] for c in cfg.categorical}
+    return pd.DataFrame(data)[cfg.features]
+
+
+def test_missing_values_are_invisible_to_drift_but_measured(drift_job):
+    reference = drift_job.features_only(a_population())
+    current = reference.copy()
+    broken = cfg.numeric[0]
+    current.loc[current.index % 5 < 3, broken] = None  # 60 % de valeurs vides
+    _, drifted, _ = drift_job.compute_drift(reference, current)
+    assert broken not in drifted
+    assert drift_job.missing_ratio(current)[broken] == pytest.approx(0.6)
+    assert drift_job.missing_ratio(reference)[broken] == 0
+
+
+def test_fully_empty_column_does_not_crash_the_drift_job(drift_job):
+    reference = drift_job.features_only(a_population())
+    current = reference.copy()
+    broken = cfg.numeric[0]
+    current[broken] = float("nan")
+    scores, _, _ = drift_job.compute_drift(reference, current)
+    assert broken not in scores and len(scores) == len(cfg.features) - 1
+    assert drift_job.missing_ratio(current)[broken] == 1

@@ -93,6 +93,21 @@ spec:
             drift_share: "{{ $value }}"
             runbook: "monitoring/runbooks.md#scoringdatadrift"
 
+        # Mission Lab 7 : une variable arrive vide, l'API l'impute et répond 200. Le PSI ignore
+        # les valeurs vides. Pas de label ct_trigger : ré-entraîner ne répare pas un client.
+        - alert: ScoringMissingValues
+          expr: |
+            (ml_feature_missing_ratio{model="scoring-model"}
+              - ml_feature_missing_reference{model="scoring-model"}) > 0.05
+          for: 2m
+          labels: {severity: warning, team: ml-platform}
+          annotations:
+            summary: "Variable {{ $labels.feature }} : trop de valeurs vides"
+            description: >-
+              {{ $value | humanizePercentage }} de valeurs vides de plus qu'à l'entraînement.
+              L'API les remplace en silence et répond 200.
+            runbook: "monitoring/runbooks.md#scoringmissingvalues"
+
         # Taux de refus anormal : 5 dernières minutes comparées aux 6 dernières heures
         - alert: ScoringPositiveRateShift
           expr: |

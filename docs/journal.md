@@ -98,3 +98,19 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Mission :** un seuil de décision inversé passait la CI ; `tests/test_model_cost.py` le bloque
   (`reports/mission-m6.md`).
 - **Prochaine étape :** fusion de la PR #13 (Khalil indisponible : auto-relecture), puis Lab 7.
+
+## S7 — 2026-12-24 — Lab 7 : monitoring et observabilité
+
+- **Pilote / copilote :** @khalil-kacem (sur le poste d'Akram) / @akramnemri (relecture de la PR #14
+  avant fusion ; seconde PR à relire)
+- **Fait :** API instrumentée, Prometheus, Grafana, Loki, Alertmanager et job de drift Evidently ;
+  drift détecté et notifié en 11 min 33 s ; ré-entraînement (modèle v13), refusé par l'analyse du
+  canary ; image 2.0.0 sans métriques refusée aussi ; prod sur 2.1.18 (v12) ; `make check-m7` 15/15 ;
+  rapport `reports/rapport-m7.md`.
+- **Bloqué / appris :** machine saturée avec Kubeflow et le monitoring ensemble (WSL réglé sur
+  8 processeurs et 10 Go). Le garde-fou « scores » signale un modèle différent, pas un modèle moins
+  bon. webhook.site doit répondre `ok`, sinon le message de résolution ne part jamais.
+- **Mission :** une variable vide passe inaperçue (API en `200`, PSI normal) ; nouvelle métrique et
+  alerte `ScoringMissingValues` (`reports/mission-m7.md`).
+- **Prochaine étape :** relecture et fusion de la PR `lab/m7-observabilite` ; décider du sort de v13,
+  encore présent en staging.

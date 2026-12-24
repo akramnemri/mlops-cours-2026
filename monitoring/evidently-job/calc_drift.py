@@ -121,9 +121,24 @@ def fetch_from_loki() -> pd.DataFrame:
     return pd.DataFrame(rows[:MAX_ROWS], columns=cfg.features)
 
 
+def missing_ratio(df: pd.DataFrame) -> dict[str, float]:
+    """Part de valeurs vides par variable (mission Lab 7).
+
+    Le PSI ignore les valeurs vides et l'API les remplace par la médiane ou le mode : sans
+    cette mesure, un client qui n'envoie plus une variable passe inaperçu.
+    """
+    return {c: float(v) for c, v in df.isna().mean().items()}
+
+
 def compute_drift(reference: pd.DataFrame, current: pd.DataFrame):
     """Score et verdict par variable (verdict = test Evidently, valable pour toute méthode)."""
-    definition = DataDefinition(numerical_columns=cfg.numeric, categorical_columns=cfg.categorical)
+    # Evidently échoue si une colonne est entièrement vide : missing_ratio la signale déjà
+    usable = [c for c in cfg.features if current[c].notna().any()]
+    reference, current = reference[usable], current[usable]
+    definition = DataDefinition(
+        numerical_columns=[c for c in cfg.numeric if c in usable],
+        categorical_columns=[c for c in cfg.categorical if c in usable],
+    )
     report = Report(
         [DataDriftPreset(method=DRIFT_METHOD, threshold=DRIFT_THRESHOLD)], include_tests=True
     )
@@ -145,7 +160,13 @@ def compute_drift(reference: pd.DataFrame, current: pd.DataFrame):
     return scores, drifted, snapshot
 
 
-def push_metrics(rows: int, scores: dict[str, float], drifted: set[str]) -> None:
+def push_metrics(
+    rows: int,
+    scores: dict[str, float],
+    drifted: set[str],
+    missing: dict[str, float] | None = None,
+    missing_reference: dict[str, float] | None = None,
+) -> None:
     registry = CollectorRegistry()
     labels = {"model": MODEL_NAME}
     Gauge("ml_drift_current_rows", "Demandes analysées", ["model"], registry=registry).labels(
@@ -173,6 +194,18 @@ def push_metrics(rows: int, scores: dict[str, float], drifted: set[str]) -> None
         Gauge("ml_drift_threshold", "Seuil de drift utilisé", ["model"], registry=registry).labels(
             **labels
         ).set(DRIFT_THRESHOLD)
+    for name, doc, ratios in (
+        ("ml_feature_missing_ratio", "Part de valeurs vides reçues par l'API", missing),
+        (
+            "ml_feature_missing_reference",
+            "Part de valeurs vides à l'entraînement",
+            missing_reference,
+        ),
+    ):
+        if ratios:
+            gauge = Gauge(name, doc, ["model", "feature"], registry=registry)
+            for feature, value in ratios.items():
+                gauge.labels(feature=feature, **labels).set(value)
     # PUT : remplace toutes les métriques du groupe (pas de reste d'une exécution précédente)
     push_to_gateway(PUSHGATEWAY_URL, job=PUSH_JOB, registry=registry)
     print(f"Métriques poussées vers {PUSHGATEWAY_URL} (job={PUSH_JOB})")
@@ -242,6 +275,12 @@ def main() -> int:
             push_metrics(len(current), {}, set())
         return 0
 
+    missing, missing_reference = missing_ratio(current), missing_ratio(reference)
+    for feature, value in sorted(missing.items(), key=lambda kv: -kv[1]):
+        if value > 0:
+            ref = missing_reference[feature]
+            print(f"Valeurs vides : {feature} {value:.1%} (entraînement : {ref:.1%})")
+
     scores, drifted, snapshot = compute_drift(reference, current)
     share = len(drifted) / len(scores)
     print(f"\n{'variable':28s} {DRIFT_METHOD:>8s}  dérive (seuil {DRIFT_THRESHOLD:g})")
@@ -250,7 +289,7 @@ def main() -> int:
     print(f"\n{len(drifted)}/{len(scores)} variables en dérive (part {share:.2f})")
 
     if PUSHGATEWAY_URL:
-        push_metrics(len(current), scores, drifted)
+        push_metrics(len(current), scores, drifted, missing, missing_reference)
     report_uri = save_report(snapshot, stamp)
     if CT_WEBHOOK_URL and share >= CT_DRIFT_SHARE:
         trigger_ct(share, drifted, report_uri)

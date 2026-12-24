@@ -759,6 +759,66 @@
       "options": {}
     },
     {
+      "type": "bargauge",
+      "id": 24,
+      "title": "Valeurs vides par variable",
+      "description": "Part de demandes où la variable est vide. L'API l'impute et répond 200 ; le PSI ne la voit pas.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (feature) (ml_feature_missing_ratio{model=\"scoring-model\"})",
+          "legendFormat": "{{feature}}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 1,
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.05
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
       "type": "row",
       "id": 18,
       "title": "Infra — la machinerie",
@@ -767,7 +827,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 32
+        "y": 39
       },
       "panels": []
     },
@@ -784,7 +844,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 33
+        "y": 40
       },
       "targets": [
         {
@@ -818,7 +878,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 33
+        "y": 40
       },
       "targets": [
         {
@@ -852,7 +912,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 33
+        "y": 40
       },
       "targets": [
         {
@@ -883,7 +943,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 47
       },
       "panels": []
     },
@@ -900,7 +960,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 41
+        "y": 48
       },
       "targets": [
         {

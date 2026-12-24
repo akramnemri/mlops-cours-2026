@@ -60,6 +60,30 @@ d'entraînement (PSI > 0,25). La valeur de l'alerte est la part de variables en 
   suivre le canary du nouveau modèle (`monitoring/canary_analysis.py`).
 - Faux positif répété : trop peu de demandes (`ml_drift_current_rows`) ou seuil trop bas.
 
+## ScoringMissingValues
+
+**Signification** : une variable arrive vide bien plus souvent qu'à l'entraînement (plus de 5
+points d'écart). L'API accepte `null`, le remplace par la médiane ou le mode et répond `200` : les
+décisions sont prises sur une valeur inventée.
+
+**Confirmer** :
+
+```promql
+sort_desc(ml_feature_missing_ratio{model="scoring-model"} - ml_feature_missing_reference{model="scoring-model"})
+```
+
+Voir les demandes concernées dans Grafana (Explore, source Loki), ici pour `duration` :
+`{namespace="scoring", container="kserve-container"} |= "\"duration\":null"`.
+
+**Agir** :
+- Identifier le client ou le service qui n'envoie plus la variable (champ renommé, formulaire
+  modifié, jointure cassée) et le faire corriger.
+- **Ne pas ré-entraîner** : le modèle n'est pas en cause.
+- Lister les décisions prises pendant l'incident (Loki, 72 h de rétention) et les faire réexaminer.
+- Après correction, l'alerte se résout au calcul suivant, quand les demandes vides sont sorties des
+  5 000 dernières. Pour ne pas attendre 15 minutes :
+  `kubectl create job --from=cronjob/scoring-drift manual-$(date +%s) -n monitoring`.
+
 ## ScoringPositiveRateShift
 
 **Signification** : le taux de décisions positives (ici : refus de crédit) des 5 dernières
