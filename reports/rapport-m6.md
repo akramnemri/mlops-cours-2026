@@ -152,6 +152,8 @@ celui de SonarCloud, déjà rouge sur `main` ; la CI ne se lance pas pour `k8s/*
 
 **Applications Argo CD**, après la démo :
 
+![Argo CD : scoring-prod et scoring-staging Healthy et Synced](m6/argocd.png)
+
 ```text
 scoring-prod      Synced   Healthy
 scoring-staging   Synced   Healthy
