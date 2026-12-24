@@ -84,3 +84,15 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Bloqué / appris :** un run de 60 s peut tromper (`maxReplicas: 3` seul : −28 % en 60 s, −10 %
   en 3 min) : alterner avant / après et répéter. Sur une machine saturée, plus de pods n'aide pas.
 - **Prochaine étape :** relecture de la PR **avant** fusion, puis Lab 6 (CI/CD).
+
+## S6 — 2026-12-24 — Lab 6 : CI/CD/CT
+
+- **Pilote / copilote :** @akramnemri / @khalil-kacem (relecture des PR #10, #11 et #12 avant fusion)
+- **Fait :** CI GitHub Actions (tests, image GHCR, tag de staging par commit) ; Argo CD sur staging et
+  prod ; ré-entraînement sur dérive (webhook, `ct-pipeline`, gate) ; canary puis promotion par
+  commits ; démo automatique de la dérive à la prod en 12 min 30 s (2.1.9, modèle v12) ; rapport
+  `reports/rapport-m6.md`.
+- **Bloqué / appris :** la dérive × 2 de l'énoncé est refusée par notre contrat de données (× 1,75
+  utilisé). Un commit poussé n'est pas un déploiement : une promotion a attendu plus d'une heure
+  (DNS du cluster, puis arrêt de Docker). Relancer Kubeflow par petits groupes évite de saturer.
+- **Prochaine étape :** mission autonome (`reports/mission-m6.md`), PR du rapport.
