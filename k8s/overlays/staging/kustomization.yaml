@@ -10,7 +10,7 @@ resources:
 images:
   - name: scoring-api
     newName: ghcr.io/akramnemri/mlops-cours-2026/scoring-api
-    newTag: "2.1.9"
+    newTag: "2.1.16"
 patches:
   # Économie de RAM : zéro pod quand personne n'appelle (scale-to-zero), un seul au plus
   - target:
