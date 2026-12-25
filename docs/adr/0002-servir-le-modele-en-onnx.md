@@ -1,9 +1,9 @@
 # ADR-0002 — Servir le modèle avec FastAPI et ONNX Runtime
 
-- **Statut :** proposé (rédigé le 2026-12-25, après coup)
+- **Statut :** accepté (rédigé le 2026-12-25, après coup)
 - **Date :** 2026-12-09 (Lab 4)
 - **Auteur(s) :** @khalil-kacem
-- **Relu par :** relecture à venir par @akramnemri
+- **Relu par :** @akramnemri (PR #18)
 - **Périmètre :** socle (Lab 4)
 - **Liens :** `reports/rapport-m4.md`, `reports/mission-m4.md`, `reports/benchmark.md`
 

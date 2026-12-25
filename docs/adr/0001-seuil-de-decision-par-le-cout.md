@@ -1,9 +1,9 @@
 # ADR-0001 — Fixer le seuil de décision par le coût métier
 
-- **Statut :** proposé (rédigé le 2026-12-25, après coup)
+- **Statut :** accepté (rédigé le 2026-12-25, après coup)
 - **Date :** 2026-11-17 (décision appliquée depuis le Lab 1)
 - **Auteur(s) :** @akramnemri
-- **Relu par :** relecture à venir par @khalil-kacem
+- **Relu par :** @khalil-kacem (PR #18)
 - **Périmètre :** socle (Labs 1 et 6)
 - **Liens :** `src/train.py`, `dataset.yaml`, `reports/mission-m6.md`, `model-card/model-card.md`
 

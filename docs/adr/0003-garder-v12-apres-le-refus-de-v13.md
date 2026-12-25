@@ -1,9 +1,9 @@
 # ADR-0003 — Garder v12 après le refus de v13 par le canary
 
-- **Statut :** proposé (rédigé le 2026-12-25)
+- **Statut :** accepté (rédigé le 2026-12-25)
 - **Date :** 2026-12-24 (retour arrière) et 2026-12-25 (maintien de v12)
 - **Auteur(s) :** @khalil-kacem (retour arrière, Lab 7), @akramnemri (maintien de v12, Lab 8)
-- **Relu par :** relecture croisée à venir
+- **Relu par :** @akramnemri et @khalil-kacem, relecture croisée (PR #18)
 - **Périmètre :** socle (Labs 6, 7 et 8)
 - **Liens :** `reports/m7/canary-analysis-v13.md`, `reports/rapport-m7.md`, `model-card/model-card.md`
   (section 9), PR #15 et #16

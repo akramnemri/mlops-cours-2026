@@ -93,7 +93,7 @@ flowchart LR
 
 Un changement en production est toujours un commit. La procédure prévue pour une nouvelle version est un
 canary à 10, 50 puis 100 %, contrôlé par six garde-fous. Avec cette analyse automatique, nous n'avons montré
-que le refus à 10 % (v13), pas la montée complète.
+que deux refus à 10 % (v13, puis une image 2.0.0 sans métriques), pas la montée complète.
 
 - [ADR-0001](docs/adr/0001-seuil-de-decision-par-le-cout.md) : seuil fixé par le coût métier
 - [ADR-0002](docs/adr/0002-servir-le-modele-en-onnx.md) : FastAPI et ONNX Runtime
