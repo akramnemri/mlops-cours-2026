@@ -34,6 +34,6 @@ pour le socle (une seule suffit, mais choisissez une vraie décision) :
 | N° | Titre | Statut | Périmètre | Auteur |
 |---|---|---|---|---|
 | [0000](0000-modele.md) | Modèle d'ADR (non compté) | — | — | — |
-| 0001 | [À compléter] | | | |
-| 0002 | [À compléter] | | | |
-| 0003 | [À compléter] | | | |
+| [0001](0001-seuil-de-decision-par-le-cout.md) | Fixer le seuil de décision par le coût métier | accepté | socle (Labs 1 et 6) | @akramnemri |
+| [0002](0002-servir-le-modele-en-onnx.md) | Servir le modèle avec FastAPI et ONNX Runtime | accepté | socle (Lab 4) | @khalil-kacem |
+| [0003](0003-garder-v12-apres-le-refus-de-v13.md) | Garder v12 après le refus de v13 par le canary | accepté | socle (Labs 6 à 8) | @khalil-kacem, @akramnemri |
