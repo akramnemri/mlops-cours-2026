@@ -177,8 +177,10 @@ Règle de lecture : un indicateur n'est calculé qu'entre groupes d'au moins 30 
 - **`age`** : les moins de 25 ans sont refusés à 67 % contre 55 %. Leur taux de défaut plus élevé
   (49 % contre 25 %) en explique une partie ; l'écart entre bons payeurs est de 5 points,
   avec un intervalle de [−20 ; 30] points : il n'est pas établi.
-- **`foreign_worker`** : non mesurable (6 personnes dans un groupe). Ce n'est ni une preuve
-  d'équité, ni une preuve de discrimination.
+- **`foreign_worker`** : l'écart entre groupes n'est pas mesurable sur le jeu de test (6 personnes dans
+  un groupe). En revanche, l'effet direct de la variable l'est : à dossier identique, passer de `no` à
+  `yes` transforme **28 accords sur 200 demandes en refus**, et jamais l'inverse
+  (`reports/mission-m8.md`).
 
 ### Atténuations comparées
 
@@ -238,6 +240,10 @@ n. m. : non mesurable, un seul groupe d'au moins 30 demandes.
   - ce ratio dépend de 6 personnes, et seules 2 décisions sur 200 changent ;
   - l'écart de coût n'est pas établi (intervalle de [−17 ; +3]) ;
   - il appliquerait un seuil différent selon le statut de travailleur étranger.
+- **Retirer `foreign_worker`** supprime ces bascules (de 23 à 0 par rapport au témoin) sans hausse de
+  coût établie. En validation croisée sur 1 000 demandes, le ratio d'acceptation étrangers /
+  non-étrangers passe de 0,56 à 0,76 [0,56 ; 1,10], surtout parce que les non-étrangers (37) sont
+  davantage refusés. Mesuré hors ligne, non déployé.
 
 **Décision : aucune atténuation n'est déployée dans ce prototype.** Celles qui utilisent un seuil par
 groupe traitent explicitement les personnes de façon différente, et ExponentiatedGradient rend des
@@ -276,7 +282,7 @@ d'une autre version sans vérifier le jeu de test.
 1. Remplacer v12 par un modèle entraîné sur des données non déformées, selon le plan ci-dessous.
 2. Évaluer chaque nouvelle version sur un jeu de test de référence unique, non déformé.
 3. Collecter des données récentes, représentatives, avec des attributs sensibles fiables.
-4. Justifier ou retirer `personal_status` et `foreign_worker`.
+4. Retirer `foreign_worker` (`reports/mission-m8.md`) ; justifier ou retirer `personal_status`.
 5. Faire valider le choix d'équité par des juristes et le métier.
 
 ### Plan de remplacement de v12
@@ -293,9 +299,9 @@ déformation, mais ferait passer le ratio d'acceptation de l'âge de 0,75 à 0,5
 1. **D'ici là**, v12 reste `@champion` pour la démonstration seulement. Aucun usage réel.
 2. **Corriger la gate du ré-entraînement** : comparer candidat et champion sur le même jeu de test non
    déformé. La gate a promu v12 avec une AUC mesurée sur son propre lot déformé.
-3. **Entraîner un candidat** sur les données d'origine, sans `personal_status` et avec une contrainte
-   d'équité sur l'âge. Cette combinaison n'a pas encore été testée : sans la contrainte, le ratio de
-   l'âge n'est que de 0,52. L'évaluer par validation croisée, car 200 demandes ne suffisent pas, puis
+3. **Entraîner un candidat** sur les données d'origine, sans `foreign_worker` ni `personal_status`, et
+   avec une contrainte d'équité sur l'âge. Cette combinaison n'a pas encore été testée : sans la contrainte et
+   sans `personal_status`, le ratio de l'âge n'est que de 0,52. L'évaluer par validation croisée, car 200 demandes ne suffisent pas, puis
    refaire les étapes 3 à 5 de cet audit.
 4. **Critères d'acceptation** : AUC ≥ 0,70 (gate actuelle), coût inférieur à 140 (« tout refuser »),
    ratio d'acceptation ≥ 0,8 pour `personal_status`, et ratio de l'âge ≥ 0,8 ou écart justifié par

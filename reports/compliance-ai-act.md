@@ -79,6 +79,7 @@ d'opérationnel. Aucune exigence n'est jugée entièrement couverte.
 | `reports/fairness_baseline.json` | Écarts entre groupes pour v12 | Une conclusion sur les groupes de moins de 30 demandes |
 | `reports/fairness_mitigated.json`, `reports/fairness_control.json` | Quatre stratégies d'atténuation comparées, avec un témoin | Leur effet hors de ce jeu de test |
 | `reports/fairness_uncertainty.json` | Intervalles à 95 % et indicateurs entre grands groupes | Une précision suffisante : 200 demandes seulement |
+| `reports/mission-m8.md`, `reports/mission_m8_foreign_worker.json` | L'effet direct de `foreign_worker` sur les décisions, avant et après son retrait | Un changement en production : la mesure est hors ligne |
 | `reports/shap_importance.json`, `reports/shap_beeswarm.png`, `reports/shap_summary_bar.png` | Les variables qui influencent le plus le score | Une relation de cause à effet |
 | `reports/explanations_local.md` | Trois décisions expliquées | Une explication validée pour un demandeur |
 | `model-card/model-card.md` | Usage, limites, équité et plan de remplacement de v12 | L'exécution de ce plan |
@@ -94,10 +95,11 @@ d'opérationnel. Aucune exigence n'est jugée entièrement couverte.
    avait 20 (art. 10).
 3. **Équité** : ratio d'acceptation de 0,75 pour l'âge et de 0,59 pour `personal_status`, sous le repère
    de 0,8 que nous utilisons. Ce repère statistique n'est pas un seuil de l'AI Act.
-   `foreign_worker` n'est pas mesurable (6 personnes dans un groupe).
-4. **Attributs sensibles en entrée du modèle** : changer seulement `foreign_worker` de `yes` à `no` fait
-   passer la demande 283 du refus à l'accord. C'est un cas limite, mais il pose un risque direct au regard
-   de l'article 6 de la directive.
+   L'écart entre groupes pour `foreign_worker` n'est pas mesurable sur le jeu de test (6 personnes).
+4. **Attributs sensibles en entrée du modèle** : à dossier identique, passer `foreign_worker` de `no` à
+   `yes` transforme 28 accords sur 200 demandes en refus, et jamais l'inverse. C'est un risque direct au
+   regard de l'article 6 de la directive. Retirer la colonne supprime cet effet hors ligne, mais v12
+   l'utilise toujours.
 5. **Journaux** : 72 h de conservation, contre au moins six mois prévus par les articles 19 et 26, §6,
    sauf disposition contraire, notamment sur les données personnelles. La durée doit donc être arbitrée
    avec le RGPD.
@@ -124,8 +126,9 @@ d'opérationnel. Aucune exigence n'est jugée entièrement couverte.
    section 9).
 2. **Mettre en place le contrôle humain** : relecture de chaque refus par une personne formée, qui peut
    s'écarter du score ; décision finale et motif enregistrés.
-3. **Retirer ou justifier** `foreign_worker` et `personal_status`, puis refaire l'audit d'équité. Retirer
-   `personal_status` seul fait baisser le ratio de l'âge à 0,52.
+3. **Retirer `foreign_worker`** : aucune hausse de coût établie (`reports/mission-m8.md`). **Retirer ou
+   justifier `personal_status`** : le retirer seul fait baisser le ratio de l'âge à 0,52. Refaire ensuite
+   l'audit d'équité.
 4. **Réaliser les deux analyses d'impact** : AIPD (RGPD, art. 35, §3 a) et droits fondamentaux (AI Act,
    art. 27, qui vise explicitement les déployeurs de scoring de crédit).
 5. **Corriger la traçabilité** : identifiant de demande, décision humaine, stockage persistant à accès
