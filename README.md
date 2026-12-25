@@ -1,75 +1,137 @@
-# Cours MLOps — repo du cours (2026)
+# Scoring de crédit — binôme Akram Nemri & Khalil Kacem
+
+Une chaîne MLOps complète qui note des demandes de crédit et propose un accord ou un refus : données
+versionnées, entraînement, contrôles, déploiement par Git, surveillance et audit.
+
+> [!WARNING]
+> **Projet pédagogique : ne pas l'utiliser pour de vrais crédits.** Notre audit conclut que le système
+> n'est pas prêt pour un usage réel ([rapport de conformité](reports/compliance-ai-act.md)).
 
 ## Organisation du binôme
 
 Option A (repo commun) : https://github.com/akramnemri/mlops-cours-2026
 
-- Binôme : @akramnemri (propriétaire du repo) et Khalil Kacem (collaborateur) ; l'enseignant
-  (`firaskhl`) est collaborateur.
-- Khalil est indisponible depuis le 2026-11-17 : @akramnemri pilote les labs et relit lui-même
-  les PR (commentaire d'auto-relecture sur chaque PR) jusqu'à son retour.
-- Dataset : german-credit (fil rouge du cours).
-- Environnement : WSL2 Ubuntu 24.04 + Docker Desktop (au lieu de la VM Vagrant).
+- Nous alternons : l'un pilote le lab, l'autre relit la PR avant la fusion.
+- Exceptions : Khalil a été indisponible du 2026-11-17 au 2026-12-09, puis pour la PR #13, donc sans
+  relecture du partenaire sur ces PR. Les PR #7 et #8 ont été fusionnées avant la relecture. Qui a piloté
+  chaque séance : voir le [journal](docs/journal.md).
+- Environnement : WSL2 Ubuntu 24.04 et Docker Desktop, au lieu de la VM Vagrant.
 
-Repo de travail du cours **Machine Learning Operations** (18 h : 9 séances de 2 h, cycle ingénieur
-informatique).
-Vous le copiez au Lab 0 et vous y travaillez **jusqu'à la soutenance** : chaque lab y ajoute
-une brique, et le résultat final est votre mini-projet.
+## Projet en ligne
 
-> [!NOTE]
-> **En binôme**, deux organisations au choix : un repo commun (un membre le crée à partir de
-> celui-ci, bouton **Use this template** ou fork, l'autre le clone) ou deux repos coordonnés
-> (chacun crée le sien). Ajoutez votre partenaire et l'enseignant (`firaskhl`) comme
-> collaborateurs.
-> Détails : Lab 0, étape 3.
+**Pas encore déployé dans le cloud.** L'API tourne aujourd'hui dans un cluster Kubernetes local (kind).
+L'URL publique, le fournisseur et la procédure de déploiement seront ajoutés ici avant le rendu final.
 
-## Démarrage
+## Démarrage rapide
 
-1. **Créer la VM du cours** (Lab 0, étape 1) : VirtualBox 7.2 + Vagrant 2.4.9 sur le poste, puis
-   dans PowerShell, depuis le dossier [`infra/vagrant/`](infra/vagrant/README.md) de ce repo
-   téléchargé (**Code** > **Download ZIP**) : `vagrant up` puis `vagrant ssh`. Docker, kind,
-   kubectl, helm, k9s et uv y sont déjà installés (Linux / macOS sans VM : annexe A du Lab 0).
-2. **Dans la VM**, avec votre propre copie de ce repo (Lab 0, étape 3) :
+Prérequis : Docker, kind, kubectl, helm, [uv](https://docs.astral.sh/uv/) et 16 Go de RAM.
 
 ```bash
-git clone git@github.com:VOTRE_USER/mlops-cours-2026.git && cd mlops-cours-2026
-uv sync          # environnement Python du cours (Python 3.12)
-make prefetch    # avant la séance : images du socle (~3 Go)
-make up          # cluster kind + registry + stockage S3 (SeaweedFS) + MLflow
-make pf          # accès depuis le poste : S3 :8333, filer :8888, MLflow :5000
+git clone git@github.com:akramnemri/mlops-cours-2026.git && cd mlops-cours-2026
+cp .env.example .env && make up && make pf     # cluster, stockage S3, MLflow
+uv sync && set -a && source .env && set +a     # environnement Python
+uv run dvc repro && uv run dvc push            # données, entraînement, évaluation
 ```
 
-Puis suivez le [Lab 0](labs/m0-setup/README.md) jusqu'au bout : `make check-m0` n'est vert
-qu'une fois toutes ses étapes faites (bucket de test, smoke tests, premier commit).
+Le même entraînement, avec ses contrôles, dans Kubeflow (à arrêter avant de lancer le monitoring : les deux
+ensemble saturent un poste de 16 Go) :
 
-**16 Go de RAM requis** à partir du Lab 2 (8 Go suffisent pour les Labs 0 et 1) : sinon,
-prévenez l'enseignant dès la première séance (poste de l'école, VM, ou binôme équipé).
+```bash
+make kfp && make pipeline-image && make kfp-ui
+uv run python -m pipelines.scoring_pipeline   # écrit scoring_pipeline.yaml, à lancer sur localhost:8080
+```
 
-## Contenu
+Le service en ligne demande trois briques de plus, puis les droits de l'API et la synchronisation des
+secrets :
 
-| Dossier | Rôle |
+```bash
+make kserve && make argocd && make external-secrets
+kubectl --context kind-mlops-lab create namespace scoring
+kubectl --context kind-mlops-lab apply -f k8s/rbac-scoring.yaml -f k8s/mlflow-creds-source.yaml
+kubectl --context kind-mlops-lab apply -f k8s/argocd-app.yaml   # Argo CD déploie staging et prod
+```
+
+Exemple de prédiction :
+
+```bash
+uv run python packaging/sample_request.py > /tmp/request.json
+curl -s http://localhost:30080/predict -H "Content-Type: application/json" \
+    -H "Host: scoring-model-predictor.scoring.example.com" -d @/tmp/request.json
+```
+
+Le champ `probability` de la réponse est un **score**, pas un risque de défaut.
+
+## Cas d'usage
+
+Aider une banque à trier des demandes de crédit à la consommation. Accorder un crédit à un mauvais payeur
+coûte 5 fois plus cher que refuser un bon payeur : c'est ce coût qui fixe le seuil de décision
+([ADR-0001](docs/adr/0001-seuil-de-decision-par-le-cout.md)).
+
+## Données
+
+Statlog German Credit (UCI, CC BY 4.0) : 1 000 demandes de 1973 à 1975, 20 variables, 30 % de mauvais
+payeurs. Le jeu est décrit par [`dataset.yaml`](dataset.yaml), versionné par DVC et contrôlé par 68 règles
+Great Expectations. Biais et erreurs de codage connus : [dataset card](docs/dataset-card.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  data[(DVC : données)] --> kfp[Kubeflow : entraînement et gates]
+  kfp --> mlflow[(MLflow : modèles)]
+  mlflow -->|export ONNX| git[(Git : main)]
+  git --> ci[GitHub Actions : tests et image]
+  ci --> ghcr[(GHCR)]
+  ci -->|commit : tag de staging| git
+  git --> argo[Argo CD]
+  argo --> kserve[KServe : staging et prod]
+  ghcr --> kserve
+  kserve --> mon[Prometheus, Loki, Grafana]
+  mon --> drift[Job de drift Evidently]
+  drift -->|webhook| kfp
+```
+
+Un changement en production est toujours un commit. Une nouvelle version passe par un canary à 10, 50 puis
+100 %, avec six garde-fous.
+
+- [ADR-0001](docs/adr/0001-seuil-de-decision-par-le-cout.md) : seuil fixé par le coût métier
+- [ADR-0002](docs/adr/0002-servir-le-modele-en-onnx.md) : FastAPI et ONNX Runtime
+- [ADR-0003](docs/adr/0003-garder-v12-apres-le-refus-de-v13.md) : garder v12 après le refus de v13
+
+## Modèle et résultats
+
+Régression logistique, version **v12**, en production dans l'image `2.1.18`. Mesures sur 200 demandes de
+test, intervalles à 95 % :
+
+| Mesure | v12 | Référence |
+|---|---|---|
+| ROC AUC | 0,80 [0,73 ; 0,87] | 0,5 au hasard |
+| Coût métier | 109 [81 ; 139] | 140 si l'on refuse tout, 300 si l'on accepte tout |
+
+**Limites principales :** v12 a été entraîné sur un lot déformé (trois variables multipliées par 1,75) et
+doit être remplacé ; les ratios d'acceptation pour l'âge (0,75) et `personal_status` (0,59) sont sous notre
+repère de 0,8. Détails et plan de remplacement : [Model Card](model-card/model-card.md).
+
+## Extensions
+
+| Extension | Responsable | État |
+|---|---|---|
+| `onnx-quantifie` : modèle ONNX quantifié en INT8 | @khalil-kacem | [Déclarée](https://github.com/firaskhl/mlops-cours-2026/issues/34), pas encore fusionnée |
+| À choisir | @akramnemri | Pas encore déclarée |
+
+## Équipe
+
+| Membre | GitHub |
 |---|---|
-| `labs/` | Énoncés des 10 labs (0 à 9) et du mini-projet, scripts `check.sh` ([sommaire](labs/README.md)) |
-| `infra/` | Installation des briques (`versions.env` = versions de référence) |
-| `dataset.yaml`, `src/` | Contrat de données et code socle (credit scoring par défaut) |
-| `docs/` | Gabarits du mini-projet : journal, ADR, dataset card, rapport, soutenance, syllabus |
-| `rag/` | Projet Python isolé du Lab 9 (LLMOps) |
-| `tools/` | Générateur PDF des énoncés, vérificateur énoncé ↔ fichiers |
+| Akram Nemri | [@akramnemri](https://github.com/akramnemri) (propriétaire du repo) |
+| Khalil Kacem | [@khalil-kacem](https://github.com/khalil-kacem) |
 
-Le reste (pipelines, API, manifests, monitoring…) est créé par vous, lab après lab.
+## Livrables
 
-## Le mini-projet en bref
+- [Journal de bord](docs/journal.md) et [décisions d'architecture](docs/adr/README.md)
+- [Dataset card](docs/dataset-card.md), [Model Card](model-card/model-card.md) et
+  [rapport de conformité](reports/compliance-ai-act.md)
+- Rapports et missions des labs : dossier [`reports/`](reports/)
+- Rapport final et poster (`docs/rapport.pdf`, `docs/poster.pdf`) : à venir pour le rendu final
 
-Socle vérifié par `make check-m0` … `make check-m8` + une **extension personnelle** par étudiant
-+ soutenance de 25 minutes avec **défi en direct** (séance 9). Jalons : J0 (fin S3), extensions
-déclarées (fin S5), J1 (fin S7), J2 (fin S8), tag `final` 48 h avant la soutenance. Tout est dans
-[`labs/m10-capstone/README.md`](labs/m10-capstone/README.md).
-
-> [!TIP]
-> Au jalon J1, remplacez ce README par celui de votre projet (le sommaire du cours reste dans
-> `labs/README.md`).
-
-## Signaler une erreur
-
-Ouvrez une *issue* sur le repo du cours (`firaskhl/mlops-cours-2026`) ; les corrections par
-pull request sont bienvenues, en particulier pour le troubleshooting et les versions d'outils.
+Les énoncés du cours restent dans [`labs/`](labs/README.md).
