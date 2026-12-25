@@ -114,3 +114,17 @@ Mode d'emploi (à garder en tête du fichier) :
   alerte `ScoringMissingValues` (`reports/mission-m7.md`).
 - **Prochaine étape :** relecture et fusion de la PR `lab/m7-observabilite` ; décider du sort de v13,
   encore présent en staging.
+
+## S8 — 2026-12-25 — Lab 8 : gouvernance, sécurité et conformité
+
+- **Pilote / copilote :** @akramnemri / @khalil-kacem (relecture de la PR #16 avant fusion)
+- **Fait :** image durcie sans shell (64 → 20 findings HIGH) ; audit d'équité et SHAP de v12 ; Model
+  Card et rapport AI Act / RGPD (« non prêt pour un usage réel ») ; prod sur `scoring-sa`, sans jeton ;
+  secrets S3 synchronisés par External Secrets ; `make check-m8` 29/29.
+- **Bloqué / appris :** v12 a été entraîné sur des données déformées (× 1,75) et reste champion ; son
+  plan de remplacement est dans la Model Card. Nos premiers ratios d'équité étaient faussés par des
+  groupes de 6 à 12 personnes. Monitoring mis en pause, faute de mémoire.
+- **Mission :** `foreign_worker` change 28 décisions sur 200 ; 0 sans la colonne, mesuré hors ligne
+  (`reports/mission-m8.md`).
+- **Prochaine étape :** jalon `j2` ; compléter la fiche du jeu de données ; entraîner le candidat qui
+  remplacera v12.
