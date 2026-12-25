@@ -1,26 +1,17 @@
 # Dataset card — Statlog German Credit
 
-<!--
-Fiche descriptive du jeu de données (inspirée de « Datasheets for Datasets », Gebru et al., 2021).
-Elle est PRÉ-REMPLIE pour le fil rouge German Credit : si vous gardez ce dataset, relisez-la,
-complétez les champs [À compléter] et ajoutez ce que vous avez découvert vous-mêmes (Lab 3 :
-validation, Lab 8 : équité). Si vous changez de dataset, réécrivez-la entièrement en gardant
-les mêmes sections. Les chiffres doivent être ceux de VOS données (data/raw/dataset.csv).
-Le pré-contrôle de rendu (make check-m10) refuse une fiche qui contient encore « [À compléter ».
--->
-
 | Champ | Valeur |
 |---|---|
 | Nom (`dataset.yaml` → `name`) | `german-credit` |
 | Source | [UCI ML Repository, dataset 144](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data) |
 | Licence | CC BY 4.0 (attribution obligatoire, voir « Citation ») |
 | Obtention | `python -m src.download` → `data/raw/dataset.csv` (libellés décodés comme OpenML `credit-g`) |
-| Version suivie | DVC, remote `storage` (`s3://dvc-store/scoring`), hash : [À compléter : `md5` de `data/raw/dataset.csv` dans `dvc.lock`] |
+| Version suivie | DVC, remote `storage` (`s3://dvc-store/scoring`), hash : `24b8e38b9c8688d495afc8eb5cb40127` (md5 de `data/raw/dataset.csv` dans `dvc.lock`) |
 | Taille | 1 000 lignes × 21 colonnes (20 variables + cible), ≈ 140 Ko en CSV |
 | Tâche | Classification binaire supervisée |
 | Cible | `credit_risk` ∈ {`good`, `bad`} ; classe positive (à détecter) : `bad` |
-| Responsables de la fiche | [À compléter : @pseudo-1, @pseudo-2] |
-| Dernière mise à jour | [À compléter : AAAA-MM-JJ] |
+| Responsables de la fiche | @akramnemri, @khalil-kacem |
+| Dernière mise à jour | 2026-12-25 |
 
 ## 1. Motivation
 
@@ -45,8 +36,9 @@ Le pré-contrôle de rendu (make check-m10) refuse une fiche qui contient encore
     `property_magnitude`, `other_payment_plans`, `housing`, `job`, `own_telephone`,
     `foreign_worker`.
 - **Répartition de la cible :** 700 `good` (70 %), 300 `bad` (30 %).
-- **Qualité :** aucune valeur manquante, aucun doublon exact (vérifié par
-  [À compléter : la suite GX du Lab 3, ex. `gx/…`]).
+- **Qualité :** aucune valeur manquante (vérifié par la suite Great Expectations
+  `gx/expectations/scoring_contract.json`, 68 règles). Aucun doublon exact non plus, mais la suite ne
+  le contrôle pas : vérifié à part, le 2026-12-25.
 - **Données personnelles :** pas d'identifiant direct (nom, adresse, numéro). Les lignes
   décrivent néanmoins des personnes physiques (âge, situation familiale, emploi,
   nationalité) : un jeu équivalent issu d'une vraie banque serait soumis au RGPD.
@@ -94,7 +86,11 @@ Déclarés dans `dataset.yaml` → `sensitive`, analysés au Lab 8 et surveillé
   (`handle_unknown="ignore"`). Il est embarqué dans le modèle servi (pas de *skew*
   entraînement / service).
 - Découpage : 80 / 20 stratifié, `random_state` 42 (`dataset.yaml` → `split`).
-- [À compléter : vos transformations supplémentaires éventuelles, ou « aucune ».]
+- `src/prepare.py` ajoute un identifiant de demande (`request_id`) et un horodatage fixe pour Feast.
+  Ils ne sont pas des variables du modèle. Aucune autre transformation des données de référence.
+- **Exception, le modèle v12 :** son lot d'entraînement a été déformé pour simuler un drift au Lab 6
+  (`age`, `duration` et `credit_amount` multipliés par 1,75). Le fichier versionné par DVC n'est pas
+  modifié.
 
 ## 6. Usages
 
@@ -115,8 +111,14 @@ Déclarés dans `dataset.yaml` → `sensitive`, analysés au Lab 8 et surveillé
   commitées dans Git : elles sont versionnées par DVC sur le remote S3 du cours.
 - Le jeu source n'évolue plus. Toute modification locale (nettoyage, enrichissement) passe
   par `src/download.py` ou une étape `dvc.yaml`, jamais par une édition à la main.
-- [À compléter : écarts constatés pendant le projet — anomalies trouvées par GX, drift simulé
-  au Lab 7, etc.]
+- **Écarts constatés pendant le projet :**
+  - Lab 3 : des âges remplis par 0 passaient le contrat. Une règle métier (âge ≥ 18) les bloque
+    désormais (`reports/mission-m3.md`).
+  - Labs 6 et 7 : drift simulé, détecté et notifié (`reports/drift.md`, `reports/rapport-m7.md`).
+  - Lab 7 : l'API accepte une variable vide et la remplace sans le dire. L'alerte `ScoringMissingValues`
+    le signale (`reports/mission-m7.md`).
+  - Lab 8 : 6 personnes seulement ont `foreign_worker = no` dans le jeu de test, trop peu pour comparer
+    les groupes (`reports/mission-m8.md`).
 
 ## Citation
 
