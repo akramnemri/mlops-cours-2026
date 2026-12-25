@@ -13,8 +13,8 @@ Option A (repo commun) : https://github.com/akramnemri/mlops-cours-2026
 
 - Nous alternons : l'un pilote le lab, l'autre relit la PR avant la fusion.
 - Exceptions : Khalil a été indisponible du 2026-11-17 au 2026-12-09, puis pour la PR #13, donc sans
-  relecture du partenaire sur ces PR. Les PR #7 et #8 ont été fusionnées avant la relecture. Qui a piloté
-  chaque séance : voir le [journal](docs/journal.md).
+  relecture du partenaire sur ces PR. La PR #8 a été relue après sa fusion. Pour la PR #7, aucune relecture
+  du partenaire n'est visible sur GitHub. Qui a piloté chaque séance : voir le [journal](docs/journal.md).
 - Environnement : WSL2 Ubuntu 24.04 et Docker Desktop, au lieu de la VM Vagrant.
 
 ## Projet en ligne
@@ -91,8 +91,9 @@ flowchart LR
   drift -->|webhook| kfp
 ```
 
-Un changement en production est toujours un commit. Une nouvelle version passe par un canary à 10, 50 puis
-100 %, avec six garde-fous.
+Un changement en production est toujours un commit. La procédure prévue pour une nouvelle version est un
+canary à 10, 50 puis 100 %, contrôlé par six garde-fous. Avec cette analyse automatique, nous n'avons montré
+que le refus à 10 % (v13), pas la montée complète.
 
 - [ADR-0001](docs/adr/0001-seuil-de-decision-par-le-cout.md) : seuil fixé par le coût métier
 - [ADR-0002](docs/adr/0002-servir-le-modele-en-onnx.md) : FastAPI et ONNX Runtime
