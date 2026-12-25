@@ -323,8 +323,12 @@ procédure et un écart d'âge à justifier.
 - **ModelScan** : pickle piégé détecté (`posix.system`, CRITICAL). Le modèle ONNX est **ignoré** par
   l'outil : l'absence d'alerte n'est pas une analyse. Le fichier skops du Registry ne demande que
   `numpy.dtype` hors de la liste de confiance.
-- **RBAC et secrets** : ServiceAccount minimal (étape 7) et External Secrets (étape 8) pas encore
-  appliqués à la date de cette version.
+- **RBAC** : le ServiceAccount `scoring-sa` existe sur le cluster, sans jeton monté, avec un seul
+  droit : lire le Secret `s3-credentials` de son namespace. L'API de prod ne l'utilisera qu'après la
+  fusion de la PR du lab.
+- **Secrets** : `s3-credentials` est recopié depuis le namespace `storage` (coffre simulé) par External
+  Secrets Operator. Aucune valeur secrète n'est dans Git. Supprimée, la copie a été recréée à
+  l'identique.
 
 ## 11. Cadre réglementaire
 
