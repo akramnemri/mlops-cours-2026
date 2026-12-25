@@ -19,6 +19,9 @@ alors que v13 est entraînée sur les données d'origine. Le PSI mesure donc une
 déformé, pas une baisse de qualité. Sur le jeu de test, rien ne les départage : AUC de 0,801 (v12) et
 0,809 (v13), coût de 109 et 108.
 
+Le faible volume amplifie aussi ce PSI : plus de la moitié (0,246 sur 0,409) vient d'une seule tranche de
+scores, vide côté stable (`reports/rapport-m7.md`).
+
 ## Options envisagées
 
 | Option | Avantages | Inconvénients |
@@ -33,6 +36,9 @@ Nous **gardons v12**, pour la démonstration seulement, et nous ne changeons pas
 remplaçant sera entraîné sur les données d'origine et audité avant son canary, selon le plan de la Model
 Card. S'il échoue sur le seul garde-fou « scores », une dérogation écrite dans la PR et approuvée par le
 relecteur pourra lever ce blocage. Les cinq autres garde-fous restent obligatoires.
+
+Cette dérogation ne vaut **que pour le remplacement de v12**, parce que la référence est elle-même déformée.
+Une fois v12 retiré, un échec du garde-fou « scores » bloque de nouveau toute nouvelle version.
 
 ## Conséquences
 
