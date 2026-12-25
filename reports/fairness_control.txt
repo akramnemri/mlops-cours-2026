@@ -1,0 +1,16 @@
+Champion v12 · seuil 0.318 · coût de référence 109
+Décisions différentes entre champion et témoin : 11 sur 200
+
+=== Attribut sensible : age ===
+champion           coût 109 (+0.0%) · refus 57% · DP diff 0.114 · ratio acc. 0.75 · EO diff 0.050
+temoin_reentraine  coût 108 (-0.9%) · refus 63% · DP diff 0.173 · ratio acc. 0.57 · EO diff 0.094
+
+=== Attribut sensible : personal_status ===
+champion           coût 109 (+0.0%) · refus 57% · DP diff 0.205 · ratio acc. 0.59 · EO diff 0.333
+temoin_reentraine  coût 108 (-0.9%) · refus 63% · DP diff 0.274 · ratio acc. 0.38 · EO diff 0.448
+
+=== Attribut sensible : foreign_worker ===
+champion           coût 109 (+0.0%) · refus 57% · DP diff 0.249 · ratio acc. 0.63 · EO diff 0.267
+temoin_reentraine  coût 108 (-0.9%) · refus 63% · DP diff 0.134 · ratio acc. 0.73 · EO diff 0.126
+
+-> reports/fairness_control.json
